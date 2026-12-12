@@ -1205,7 +1205,7 @@ function renderStats(app){
     h+=`<div class="stats" style="margin-top:0"><span>응시 <b>${store.mocks.length}회</b></span><span>평균 <b>${avg.toFixed(1)}점</b></span><span>최고 <b>${best.toFixed(1)}점</b></span></div>`;
     mocks.slice(0,30).forEach(m=>{ h+=`<div class="mrow"><span class="md">${fmtDate(m.t)}</span><span class="mb"><i style="width:${m.score}%"></i></span><b>${m.score.toFixed(1)}점</b><span class="mc">${m.recC+m.genC}/${m.total}</span></div>`; });
   }
-  h+=`</div><div class="panel"><div style="font-weight:800;font-size:18px;margin-bottom:8px">3번 이상 틀린 문제 (${hard.length}개)</div>`;
+  h+=`</div><div class="panel" id="hardList"><div style="font-weight:800;font-size:18px;margin-bottom:8px">3번 이상 틀린 문제 (${hard.length}개)</div>`;
   if(!hard.length) h+=`<div style="color:var(--muted)">아직 없어요.</div>`;
   else hard.sort((a,b)=>res[b.n].w-res[a.n].w).forEach(q=>{ const r=res[q.n];
     h+=`<div style="border-top:1px dashed var(--line);padding:8px 0;font-size:15.5px"><b>${q.n}번</b> ${q.r?'<span class="chip rec">암송</span>':''} ${esc(q.q)}<div style="color:var(--muted);font-size:13.5px">틀림 ${r.w}회 · 맞힘 ${r.c}회 · 정답률 ${pct(r.c,r.c+r.w)}</div></div>`; });
@@ -1240,6 +1240,7 @@ function recRow(q){
   return `<div style="border-top:1px dashed var(--line);padding:9px 0"><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><b>${q.n}번</b><span class="chip ${q.r?'rec':''}">${esc(lessonLabel(q.l))}</span>${q.r?'<span class="chip rec">암송</span>':''}<span class="chip ${r.last==='w'?'wrongc':''}" style="${r.last==='w'?'':'background:var(--ok-l);color:var(--ok)'}">${r.last==='w'?'미해결':'해결'}</span><span style="margin-left:auto;font-size:13px;color:var(--muted)">틀림 ${r.w}회 · 맞힘 ${r.c}회</span></div>
     <div style="font-size:15px;margin-top:3px;word-break:keep-all">${esc(q.q)}</div></div>`;
 }
+function goHardList(){ navTo('stats'); setTimeout(()=>{ const el=document.getElementById('hardList'); if(el){ el.scrollIntoView({behavior:'smooth',block:'start'}); el.style.transition='box-shadow .3s'; el.style.boxShadow='0 0 0 3px var(--bad)'; setTimeout(()=>el.style.boxShadow='',1500); } },60); }
 function listHome(tab){
   const care = tab==='care';
   const recs = care ? QS.filter(q=>store.res[q.n]&&store.res[q.n].w>=3) : QS.filter(q=>store.res[q.n]&&store.res[q.n].w>0);
@@ -1247,7 +1248,7 @@ function listHome(tab){
   const open = recs.filter(q=>store.res[q.n].last==='w').length;
   const startN = care ? recs.length : open;
   let h = care ? `<div style="margin:0 0 10px"><button class="btn ghost" style="padding:8px 12px;font-size:14.5px" onclick="showView('review')">복습</button></div>` : '';
-  h += `<div class="panel"><div class="stats" style="margin-top:0"><span>${care?'주의 학습':'오답 기록'} <b>${recs.length}문제</b></span>${care?'':`<span>미해결 <b style="color:var(--bad)">${open}문제</b></span>`}</div></div>`;
+  h += `<div class="panel"><div class="stats" style="margin-top:0"><span>${care?'주의 학습':'오답 기록'} <b>${recs.length}문제</b></span>${care?'':`<span>미해결 <b style="color:var(--bad)">${open}문제</b></span>`}</div>${care?'':`<button class="btn ghost" style="width:100%;margin-top:10px;display:flex;justify-content:space-between;align-items:center" onclick="goHardList()"><span>⚠️ 주의 오답 <small style="font-weight:500;color:var(--muted)">3번 이상 틀린 문제</small></span><b style="color:var(--bad)">${QS.filter(q=>store.res[q.n]&&store.res[q.n].w>=3).length}문제 ›</b></button>`}</div>`;
   h += `<button class="btn" style="width:100%;font-size:19px;padding:16px;margin-bottom:12px" ${startN?'':'disabled'} onclick="S.lst['${tab}']=true;buildQueue();render();window.scrollTo(0,0)">${care?'주의 학습 시작':'복습 시작'}${startN?` (${startN}문제)`:''}</button>`;
   if(!care){ const k=QS.filter(q=>store.res[q.n]&&store.res[q.n].w>=3).length; h += `<button class="btn ghost" style="width:100%;margin-bottom:12px" onclick="showView('care')">주의 학습${k?` (${k}문제)`:''}</button>`; }
   h += `<div class="panel"><div style="font-weight:800;margin-bottom:4px">${care?'3번 이상 틀린 문제':'오답 기록'}</div>${recs.length?recs.map(recRow).join(''):'<div style="color:var(--muted)">아직 없어요.</div>'}</div>`;
