@@ -531,6 +531,10 @@ body{font-family:"IBM Plex Sans KR",-apple-system,BlinkMacSystemFont,"Apple SD G
 #v-quiz .ch.mk{cursor:pointer;margin-top:6px}
 #v-quiz .ch.mk.pm{border-color:#a8452f;background:#fbeee6}
 #v-quiz .ch.mk.pm .no{background:transparent;color:#a8452f;box-shadow:0 0 0 2.5px #a8452f;border-radius:50%}
+#v-quiz .myans{font-size:15px;margin-top:8px;padding:8px 12px;border-radius:10px;background:#fff6dc;border:1px dashed #d9b977;color:#2a1b0e}
+#v-quiz .ch.mk .no.oa{background:#2f6b3c!important;color:#fff!important;box-shadow:none!important;border-radius:50%}
+#v-quiz .myans b{color:#2f6b3c;font-size:17px}
+.numhint b{color:#2f6b3c}
 #v-quiz .mkhint{font-size:12.5px;color:var(--t-ink2,#7b6342);margin-top:8px}
 #v-quiz .ch.sel,#v-qa .ch.sel{border-color:var(--t-acc);background:var(--t-accs)}
 #v-quiz .bar,#v-qa .bar{background:#e3cf9f}
@@ -753,7 +757,7 @@ let SS = null; // 진행 중인 문제 학습 회차 {round, queue, idx, ans}
 let SESS_KEY = KEY+'-sess'; const sessMap = {};
 function sessLoad(){ try{ const t=localStorage.getItem(SESS_KEY); if(t) return JSON.parse(t); }catch(e){} return sessMap[SESS_KEY]||{}; }
 function sessSave(){
-  const o={study:SS, mock:(M.phase==='run'||M.phase==='paused')?{omr:M.omr!==false,perm:M.perm,list:M.list,idx:M.idx,picks:M.picks,marks:M.marks||{},remain:M.phase==='run'?Math.max(0,M.end-Date.now()):M.remain}:null};
+  const o={study:SS, mock:(M.phase==='run'||M.phase==='paused')?{omr:M.omr!==false,perm:M.perm,list:M.list,idx:M.idx,picks:M.picks,marks:M.marks||{},start:M.start||Date.now(),remain:M.phase==='run'?Math.max(0,M.end-Date.now()):M.remain}:null};
   sessMap[SESS_KEY]=o; try{ localStorage.setItem(SESS_KEY,JSON.stringify(o)); }catch(e){}
 }
 const S = {
@@ -800,7 +804,8 @@ function counts(){
 const EXAM = new Date(2027,0,21);
 function dkey(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
 function pres(n){ if(SS&&SS.ans&&SS.ans[n]) return {last:SS.ans[n].ok?'c':'w'}; return store.res[n]; }
-function markToday(){ const k=dkey(new Date()); store.days[k]=(store.days[k]||0)+1; }
+function markToday(k){ k=k||dkey(new Date()); store.days[k]=(store.days[k]||0)+1; }
+function dLabel(k){ const p=String(k||'').split('-'); return p.length===3? (+p[1])+'월 '+(+p[2])+'일' : ''; }
 function streakInfo(){
   const days=store.days, today=new Date(); today.setHours(0,0,0,0);
   const has=d=>days[dkey(d)]>0;
@@ -880,7 +885,7 @@ function planQueue(n){
 }
 function startStudy(){
   if(SS) return;
-  SS={perm:{}, round:todayRounds()+1, queue:planQueue(goal()), idx:0, ans:{}};
+  SS={perm:{}, round:todayRounds()+1, queue:planQueue(goal()), idx:0, ans:{}, date:dkey(new Date())};
   S.started=true; buildQueue(); sessSave(); render(); window.scrollTo(0,0);
 }
 function resumeStudy(){ if(!SS) return; S.started=true; buildQueue(); render(); window.scrollTo(0,0); }
@@ -890,13 +895,15 @@ function discardStudy(){
 }
 function commitStudy(){
   if(!SS) return;
-  const ns=Object.keys(SS.ans).map(Number);
+  const ns=Object.keys(SS.ans).map(Number), day=SS.date||dkey(new Date());
   ns.forEach(n=>{ const a=SS.ans[n]; const r=store.res[n]||{last:null,c:0,w:0};
-    if(a.ok){ r.c++; r.last='c'; } else { r.w++; r.last='w'; } store.res[n]=r; markToday(); });
+    if(a.ok){ r.c++; r.last='c'; } else { r.w++; r.last='w'; } store.res[n]=r; markToday(day); });
   if(ns.length){
-    const t=dkey(new Date());
-    if(!store.study || store.study.date!==t) store.study={date:t, rounds:[]};
-    store.study.rounds.push(ns.length);
+    const t=day;
+    if(t===dkey(new Date()) || !store.study || store.study.date<=t){
+      if(!store.study || store.study.date!==t) store.study={date:t, rounds:[]};
+      store.study.rounds.push(ns.length);
+    }
   }
   SS=null; sessSave(); saveStore();
 }
@@ -1064,7 +1071,7 @@ function startMock(omr){
   const rec=shuffle(QS.filter(q=>q.r&&okQ(q)).map(q=>q.n)).slice(0,MOCK_REC);
   const gen=shuffle(QS.filter(q=>!q.r&&okQ(q)).map(q=>q.n)).slice(0,MOCK_GEN);
   const perm={}; rec.concat(gen).forEach(n=>{ perm[n]=shuffle(BYNUM[n].c.map((_,i)=>i+1)); });
-  M={phase:'run', omr, sheet:0, perm, list:shuffle(rec.concat(gen)), idx:0, picks:{}, marks:{}, result:null, limit:MOCK_MIN*60000, end:Date.now()+MOCK_MIN*60000, remain:0};
+  M={phase:'run', omr, sheet:0, perm, list:shuffle(rec.concat(gen)), idx:0, picks:{}, marks:{}, result:null, limit:MOCK_MIN*60000, end:Date.now()+MOCK_MIN*60000, remain:0, start:Date.now()};
   sessSave(); render(); window.scrollTo(0,0);
 }
 function mp(q){ return (M.perm&&M.perm[q.n])||q.c.map((_,i)=>i+1); }
@@ -1123,11 +1130,11 @@ function mockSubmit(timeout){
     const q=BYNUM[n], p=M.picks[n]||[], ok=sameSet(p,mAns(q));
     const r=store.res[n]||{last:null,c:0,w:0};
     if(ok){ r.c++; r.last='c'; q.r?recC++:genC++; } else { r.w++; r.last='w'; wrong.push(n); }
-    store.res[n]=r; markToday();
+    store.res[n]=r; markToday(dkey(new Date(M.start||Date.now())));
   });
   const score=(recC*PT_REC+genC*PT_GEN)/10;
   const used=Math.min(M.limit, M.limit-Math.max(0,M.end-Date.now()));
-  const rec={t:Date.now(), score, recC, genC, total:M.list.length, used, timeout:!!timeout, wrong};
+  const rec={t:M.start||Date.now(), score, recC, genC, total:M.list.length, used, timeout:!!timeout, wrong};
   store.mocks.push(rec); saveStore();
   M.phase='done'; M.result={...rec}; M.idxSaved=store.mocks.length-1; sessSave(); render(); window.scrollTo(0,0);
 }
@@ -1137,7 +1144,7 @@ function renderMock(app){
   if(M.phase==='paused'){
     const ans=M.list.filter(n=>M.picks[n]).length;
     h+=`<div class="panel"><div style="font-size:20px;font-weight:800;margin-bottom:6px">진행 중인 모의고사</div>
-      <div class="stats"><span>답함 <b>${ans} / ${M.list.length}</b></span><span>남은 시간 <b>${fmtTime(M.remain)}</b></span></div>
+      <div class="stats"><span>답함 <b>${ans} / ${M.list.length}</b></span><span>남은 시간 <b>${fmtTime(M.remain)}</b></span></div>${M.start&&dkey(new Date(M.start))!==dkey(new Date())?`<div style="font-size:13.5px;color:var(--muted);margin-top:6px">${dLabel(dkey(new Date(M.start)))}에 시작한 모의고사라서, 제출하면 ${dLabel(dkey(new Date(M.start)))} 기록으로 저장돼요.</div>`:''}
       <div class="actions"><button class="btn" onclick="resumeMock()">이어서 풀기</button>${saveBtnHtml()}<button class="btn ghost" style="flex:0 0 auto" onclick="discardMock()">버리기</button></div></div>`+mockHistHtml();
   } else if(M.phase==='home'){
     h+=`<div class="panel"><div style="font-size:20px;font-weight:800;margin-bottom:6px">모의고사</div>
@@ -1153,8 +1160,10 @@ function renderMock(app){
       <span style="margin-left:auto;font-size:13px;color:var(--muted)">답함 ${answered}</span><span id="mtimer" class="mtimer">남은 시간 ${fmtTime(M.end-Date.now())}</span></div>
       <div class="mgrid"><div class="panel qcard"><div class="qtext">${esc(q.q)}</div><div class="choices">`+
       pm.map((oi,k)=>{ const on=noOmr? pk.includes(k+1) : mk.includes(k+1);
-        return `<button class="ch mk ${on?(noOmr?'ans':'pm'):''}" onclick="mockSheetTap(${k+1})"><span class="no">${CIR[k]}</span><span>${esc(q.c[oi-1])}</span></button>`; }).join('')+
-      `<div class="mkhint">${noOmr?'보기를 눌러 답을 고르세요. 다른 보기를 누르면 바뀌어요.':'문제지 표시는 채점되지 않아요. 답은 OMR 카드에 표기하세요.'}</div>`+
+        return `<button class="ch mk ${on?(noOmr?'ans':'pm'):''}" onclick="mockSheetTap(${k+1})"><span class="no ${!noOmr&&pk.includes(k+1)?'oa':''}" ${noOmr?'':`onclick="event.stopPropagation();mockPick(${k+1})" title="이 번호로 답안 표기"`}>${CIR[k]}</span><span>${esc(q.c[oi-1])}</span></button>`; }).join('')+
+      `<div class="mkhint">${noOmr?'보기를 눌러 답을 고르세요. 다른 보기를 누르면 바뀌어요.':'보기 글자를 누르면 문제지에만 표시돼요(채점 안 됨). 번호(①②③④)를 누르면 답안에 체크돼요.'}</div>`+
+      `<div class="mkhint numhint">⌨️ 키보드 숫자 <b>1~${q.c.length}</b>을 눌러도 답안에 체크돼요. Enter는 다음 문제.</div>`+
+      `<div class="myans">내 답안: ${pk.length?`<b>${pk.map(x=>CIR[x-1]).join(' ')}</b>`:'<span style="opacity:.7">아직 체크 안 함</span>'}</div>`+
       `</div><div class="actions"><button class="btn ghost" onclick="mockJump(${M.idx-1})" ${M.idx===0?'disabled':''}>이전</button>`+
       (M.idx<L-1?`<button class="btn" onclick="mockJump(${M.idx+1})">다음 문제</button>`:`<button class="btn" onclick="mockAskSubmit()">제출하고 채점하기</button>`)+
       `</div></div>`+
@@ -1234,7 +1243,8 @@ setInterval(()=>{
   sessSave();
 },1000);
 document.addEventListener('visibilitychange',()=>{ if(document.hidden) pauseMock(); });
-window.addEventListener('pagehide',()=>pauseMock());
+window.addEventListener('pagehide',()=>{ pauseMock(); try{ sessSave(); }catch(e){} });
+document.addEventListener('visibilitychange',()=>{ if(document.hidden){ try{ sessSave(); }catch(e){} } });
 function recRow(q){
   const r=store.res[q.n]||{c:0,w:0,last:null};
   return `<div style="border-top:1px dashed var(--line);padding:9px 0"><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><b>${q.n}번</b><span class="chip ${q.r?'rec':''}">${esc(lessonLabel(q.l))}</span>${q.r?'<span class="chip rec">암송</span>':''}<span class="chip ${r.last==='w'?'wrongc':''}" style="${r.last==='w'?'':'background:var(--ok-l);color:var(--ok)'}">${r.last==='w'?'미해결':'해결'}</span><span style="margin-left:auto;font-size:13px;color:var(--muted)">틀림 ${r.w}회 · 맞힘 ${r.c}회</span></div>
@@ -1304,7 +1314,7 @@ function render0(){
     h += ringHtml();
     h += `<div class="panel"><div class="stats" style="margin-top:0"><span>최장 연속 <b>${st.best}일</b></span><span>학습한 날 <b>${st.total}일</b></span></div>${weekDots()}</div>`;
     if(SS){
-      h += `<div class="panel"><div style="font-weight:800;margin-bottom:10px">${SS.round}회차 진행 중 · ${Object.keys(SS.ans).length} / ${SS.queue.length}</div>
+      h += `<div class="panel"><div style="font-weight:800;margin-bottom:10px">${SS.date&&SS.date!==dkey(new Date())?dLabel(SS.date)+' ':''}${SS.round}회차 진행 중 · ${Object.keys(SS.ans).length} / ${SS.queue.length}${SS.date&&SS.date!==dkey(new Date())?`<div style="font-weight:500;font-size:13.5px;color:var(--muted);margin-top:4px">${dLabel(SS.date)}에 시작한 회차라서, 마치면 ${dLabel(SS.date)} 기록으로 저장돼요.</div>`:''}</div>
         <div class="actions" style="margin-top:0"><button class="btn" onclick="resumeStudy()">이어서 풀기</button>${saveBtnHtml()}<button class="btn ghost" style="flex:0 0 auto" onclick="discardStudy()">버리기</button></div></div>`;
     } else {
       h += `<button class="btn" style="width:100%;font-size:19px;padding:16px" onclick="startStudy()">오늘의 ${todayRounds()+1}회차 시작</button>`+(window.CAN_FILE_SAVE?`<button class="btn ghost" style="width:100%;margin-top:10px" onclick="saveRecords()">기록 저장</button>`:'');
@@ -1364,6 +1374,7 @@ function render0(){
       h += `<button class="${cls}" ${a?'disabled':''} onclick="pick(${no})"><span class="no">${a&&q.a.includes(no)?'✓':(a&&a.picked.includes(no)?'✕':CIR[i])}</span><span>${esc(t)}</span></button>`;
     });
     h += `</div>`;
+    if(!a) h += `<div class="mkhint numhint">⌨️ 키보드 숫자 <b>1~${q.c.length}</b>을 눌러도 답이 체크돼요.${multi?' 복수 정답은 고른 뒤 Enter로 제출해요.':''}${S.sel.size?` · 고른 답: <b>${[...S.sel].sort((x,y)=>x-y).map(x=>CIR[x-1]).join(' ')}</b>`:''}</div>`;
     if(a){
       const ansTxt = q.a.map(n=>`${CIR[n-1]} ${q.c[n-1]}`).join('  /  ');
       h += a.ok
@@ -1494,6 +1505,15 @@ async function saveRecords(){
 
 /* ---------- 키보드 ---------- */
 document.addEventListener('keydown', e=>{
+  if(S.view!=='quiz' || S.tab!=='mock' || M.phase!=='run' || CONF || e.ctrlKey || e.metaKey || e.altKey) return;
+  if(['SELECT','INPUT','TEXTAREA'].includes(document.activeElement.tagName)) return;
+  const q=BYNUM[M.list[M.idx]]; if(!q) return;
+  if(/^[1-8]$/.test(e.key) && +e.key<=q.c.length){ e.preventDefault(); mockPick(+e.key); }
+  else if(e.key==='Enter' && document.activeElement.tagName!=='BUTTON'){ e.preventDefault(); M.idx<M.list.length-1? mockJump(M.idx+1) : mockAskSubmit(); }
+  else if(e.key==='ArrowLeft') mockJump(M.idx-1);
+  else if(e.key==='ArrowRight') mockJump(M.idx+1);
+});
+document.addEventListener('keydown', e=>{
   if(S.view!=='quiz' || S.tab==='mock' || S.tab==='stats') return;
   if(['SELECT','INPUT','TEXTAREA'].includes(document.activeElement.tagName)) return;
   const q = S.queue.length && !S.finished ? BYNUM[S.queue[S.idx]] : null;
@@ -1506,7 +1526,7 @@ document.addEventListener('keydown', e=>{
 
 (function(){ const o=sessLoad();
   if(o.study && o.study.queue) SS=o.study;
-  if(o.mock && o.mock.list) M={phase:'paused',omr:o.mock.omr!==false,perm:o.mock.perm||{},list:o.mock.list,idx:o.mock.idx||0,picks:o.mock.picks||{},marks:o.mock.marks||{},result:null,end:0,limit:MOCK_MIN*60000,remain:o.mock.remain||0};
+  if(o.mock && o.mock.list) M={phase:'paused',omr:o.mock.omr!==false,perm:o.mock.perm||{},list:o.mock.list,idx:o.mock.idx||0,picks:o.mock.picks||{},marks:o.mock.marks||{},start:o.mock.start||Date.now(),result:null,end:0,limit:MOCK_MIN*60000,remain:o.mock.remain||0};
 })();
 const REC_ORDER=['rquiz','vv','fb','qz','wr','sp'];
 function recGo(d){
