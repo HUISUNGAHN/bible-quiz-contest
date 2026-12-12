@@ -6,7 +6,7 @@
     Object.defineProperty(ls,'length',{get:function(){return Object.keys(mem).length}});
     try{ Object.defineProperty(window,'localStorage',{value:ls,configurable:true}); }catch(e){} }
   window.BQREC={ls:ls,KEEP:KEEP,saved:null};
-  try{ window.CAN_FILE_SAVE = (window.top===window.self); }catch(e){ window.CAN_FILE_SAVE=false; }
+  window.CAN_FILE_SAVE=false; // 기록은 브라우저에만 저장 (HTML 파일 저장 기능 끔)
   var el=document.getElementById('bq-saved'); if(!el) return;
   try{ var o=JSON.parse(el.textContent||'null'); if(!o||!o.d) return; window.BQREC.saved=o.t||0;
     var lt=+(ls.getItem('bq-saved-t')||0);
