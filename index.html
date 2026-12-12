@@ -578,7 +578,7 @@ html.land.short .omrb{max-height:none}
 </nav>
 <nav id="recnav" class="snav" style="display:none"><button class="stab" data-r="rquiz" onclick="navTo('rquiz')">암송 문제</button><button class="stab" data-r="vv" onclick="navTo('vv')">암송 보기</button><button class="stab" data-r="fb" onclick="navTo('fb')">빈칸 채우기</button><button class="stab" data-r="qz" onclick="navTo('qz')">암송 퀴즈</button><button class="stab" data-r="wr" onclick="navTo('wr')">백지 필사</button><button class="stab" data-r="sp" onclick="navTo('sp')">암송하기</button></nav>
 </div>
-<div class="view on" id="v-quiz"><div class="wrap" id="app"></div></div>
+<div class="view on" id="v-quiz"><div class="wrap" id="visitBox" style="display:none;padding-bottom:0;padding-top:0"></div><div class="wrap" id="app"></div></div>
 <div class="view" id="v-vv"><div class="wrap" id="vv-box" style="background:#fff;border-radius:14px;padding:6px 16px 14px;margin-top:10px"></div></div>
 <div class="view" id="v-qa"><div class="wrap" id="qa-box"></div></div>
 <div class="view" id="v-bm"><div class="wrap" id="bm-box" style="background:#fff;border-radius:14px;padding:6px 16px 14px;margin-top:10px"></div></div>
@@ -1238,6 +1238,12 @@ function versesModal(){
 }
 function render(){
   render0();
+  (function(){ const vb=document.getElementById('visitBox'); if(!vb) return;
+    const on=/\.github\.io$/i.test(location.hostname);
+    if(on && !vb.dataset.done){ vb.dataset.done='1'; const im=new Image(); im.alt='방문자 수'; im.style.cssText='height:22px;display:block;margin:8px auto 0';
+      im.src='https://hits.sh/'+location.hostname+location.pathname.replace(/index\.html?$/,'').replace(/\/$/,'')+'.svg?view=today-total&label=today%20%2F%20total&color=2f6b3c&labelColor=4a2f19';
+      im.onerror=function(){ vb.style.display='none'; vb.dataset.fail='1'; }; vb.appendChild(im); }
+    vb.style.display = (on && !vb.dataset.fail && S.view==='quiz' && S.tab==='quiz' && !S.started) ? '' : 'none'; })();
   if(MODE==='app' && S.view==='quiz') document.getElementById('app').insertAdjacentHTML('afterbegin', subNavHtml());
   if(S.showV) document.getElementById('app').insertAdjacentHTML('beforeend', versesModal());
   if(CONF){ document.getElementById('app').insertAdjacentHTML('beforeend',`<div class="cmodal"><div class="cbox"><p>${esc(CONF.msg)}</p><div class="crow"><button class="btn" onclick="confAnswer(true)">${CONF.yes}</button><button class="btn ghost" style="flex:1" onclick="confAnswer(false)">${CONF.no}</button></div></div></div>`); }
