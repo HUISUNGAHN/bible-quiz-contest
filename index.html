@@ -511,7 +511,7 @@ body{font-family:"IBM Plex Sans KR",-apple-system,BlinkMacSystemFont,"Apple SD G
 #v-quiz .ch.mk.ans .no{background:#23262b;color:#fff}
 .shell h1 em{font-style:normal;font-family:"IBM Plex Sans KR",sans-serif;font-size:12px;font-weight:600;margin-left:10px;padding:3px 9px;border-radius:999px;border:1px solid var(--t-brass);color:#fff3cf;background:rgba(0,0,0,.2);text-shadow:none}
 .shell{margin:0 auto}
-.shell::before{content:"";position:absolute;left:-100vw;right:-100vw;top:0;height:62px;background:repeating-linear-gradient(90deg,rgba(0,0,0,.16) 0 1px,transparent 1px 9px),linear-gradient(180deg,#5e3d22,#43291375 100%),#4a2f19;border-bottom:3px solid #2d1a0a;box-shadow:0 3px 8px rgba(40,20,5,.45);z-index:-1}
+.shell::before{content:"";position:absolute;left:calc(50% - 50vw);width:100vw;top:0;height:62px;background:repeating-linear-gradient(90deg,rgba(0,0,0,.16) 0 1px,transparent 1px 9px),linear-gradient(180deg,#5e3d22,#43291375 100%),#4a2f19;border-bottom:3px solid #2d1a0a;box-shadow:0 3px 8px rgba(40,20,5,.45);z-index:-1}
 .snav{margin:0 -16px 10px;padding:0 16px;gap:0;background:linear-gradient(180deg,#6a4426,#573619);border-bottom:3px solid #2d1a0a;box-shadow:0 3px 8px rgba(40,20,5,.4);grid-template-columns:repeat(4,1fr)}
 .stab{border:0!important;border-bottom:3px solid transparent!important;border-radius:0!important;background:transparent!important;color:#e9d3a4!important;font-weight:600;font-size:14px;padding:12px 2px 9px}
 .stab.on,.stab.rec.on{background:rgba(0,0,0,.22)!important;color:var(--t-brass)!important;border-bottom-color:var(--t-brass)!important}
@@ -543,13 +543,23 @@ body{font-family:"IBM Plex Sans KR",-apple-system,BlinkMacSystemFont,"Apple SD G
 #v-quiz .gn.pc,#v-qa .gn.pc{background:var(--t-oks);border-color:var(--t-acc)}
 .sbox.fire{background:linear-gradient(135deg,#b3601a,#8a4410)!important;border:1.5px solid #5e2f08}
 .sbox.dday{background:linear-gradient(135deg,#3d7a4c,#244f2d)!important;border:1.5px solid #163a20}
-body{overflow-x:hidden}
+html,body{overflow-x:hidden;overflow-x:clip;max-width:100%}
 .partbar{padding:8px!important}
 .partbar .pb{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 .partbar .pb button{font:inherit;font-weight:700;font-size:14.5px;padding:11px 0;border-radius:9px;border:1.5px solid var(--t-line);background:#fffaf0;color:var(--t-ink2);cursor:pointer}
 .partbar .pb button.on{background:linear-gradient(180deg,#6a4426,#4a2f19);border-color:#2d1a0a;color:var(--t-brass)}
 #v-quiz .stat-tile,#v-quiz .tile{border-radius:var(--t-r)}
 @media (min-width:768px){body{font-size:17px}}
+
+/* 화면 크기 자동 맞춤 (fitScreen이 html에 클래스를 붙임) */
+html.narrow #v-quiz .mgrid,html.narrow .mgrid{grid-template-columns:minmax(0,1fr)}
+html.narrow #v-quiz .mgrid .omr,html.narrow .mgrid .omr{position:static}
+html.narrow #v-quiz .mgrid .omrb,html.narrow .mgrid .omrb{max-height:46vh}
+html.narrow .stab{font-size:13.5px;padding-left:1px;padding-right:1px;letter-spacing:-.3px}
+html.tiny body{font-size:16px}
+html.tiny .stab{font-size:12.5px;letter-spacing:-.5px}
+html.tiny .shell{padding-left:10px;padding-right:10px}
+html.land.short .omrb{max-height:none}
 </style></head><body>
 <noscript><div style="margin:16px;padding:16px;border-radius:12px;background:#fff3cf;color:#2a1b0e;font-size:16px;line-height:1.6">이 화면은 미리보기라서 공부방이 작동하지 않아요. 파일을 <b>크롬, 사파리, 삼성 인터넷, 웨일</b> 같은 인터넷 브라우저로 열어 주세요.</div></noscript><div class="shell"><button id="musBtn" type="button" aria-label="배경음악"></button><h1 id="homeLogo" role="button" tabindex="0" title="일일 학습 홈" onclick="goHome()" onkeydown="if(event.key==='Enter'){goHome()}"><svg class="logo" viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M13.2 3.2l6.3 3.6-2.4 4.2-6.3-3.6z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M17.1 11c-.6 1-1.9 1.3-2.9.7s-1.3-1.9-.7-2.9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M12 6.1L7.2 11.6l3.6 6.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="7.2" cy="11.6" r="1.2" fill="currentColor"/><path d="M6 20.6h9.6" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><path d="M10.8 18.2v2.4" stroke="currentColor" stroke-width="1.7"/></svg>전국성경고사대회<span>공부방</span></h1>
 <nav class="snav">
@@ -1144,7 +1154,7 @@ function renderMock(app){
       <div class="mgrid"><div class="panel qcard"><div class="qtext">${esc(q.q)}</div><div class="choices">`+
       pm.map((oi,k)=>{ const on=noOmr? pk.includes(k+1) : mk.includes(k+1);
         return `<button class="ch mk ${on?(noOmr?'ans':'pm'):''}" onclick="mockSheetTap(${k+1})"><span class="no">${CIR[k]}</span><span>${esc(q.c[oi-1])}</span></button>`; }).join('')+
-      `<div class="mkhint">${noOmr?'보기를 눌러 답을 고르세요. 다른 보기를 누르면 바뀌어요.':'문제지 표시는 채점되지 않아요. 답은 옆의 OMR에 표기하세요.'}</div>`+
+      `<div class="mkhint">${noOmr?'보기를 눌러 답을 고르세요. 다른 보기를 누르면 바뀌어요.':'문제지 표시는 채점되지 않아요. 답은 OMR 카드에 표기하세요.'}</div>`+
       `</div><div class="actions"><button class="btn ghost" onclick="mockJump(${M.idx-1})" ${M.idx===0?'disabled':''}>이전</button>`+
       (M.idx<L-1?`<button class="btn" onclick="mockJump(${M.idx+1})">다음 문제</button>`:`<button class="btn" onclick="mockAskSubmit()">제출하고 채점하기</button>`)+
       `</div></div>`+
@@ -1429,6 +1439,23 @@ document.addEventListener('keydown', e=>{
   } else if(EX.phase==='done' && e.key==='Enter'){ e.preventDefault(); exRetry(); }
 });
 
+
+/* ---------- 화면 크기 자동 맞춤: 회전·창 크기 변화·주기 점검 ---------- */
+(function(){
+  let last='';
+  function fitScreen(){
+    const vv=window.visualViewport, w=Math.round(document.documentElement.clientWidth||innerWidth), h=Math.round(vv?vv.height:innerHeight);
+    const key=w+'x'+h; if(key===last) return; last=key;
+    const c=document.documentElement.classList;
+    c.toggle('narrow', w<520); c.toggle('tiny', w<360); c.toggle('land', w>h); c.toggle('short', h<500);
+    document.documentElement.style.setProperty('--app-h', h+'px');
+  }
+  window.fitScreen=fitScreen;
+  fitScreen();
+  addEventListener('resize', fitScreen); addEventListener('orientationchange', ()=>setTimeout(fitScreen,200));
+  if(window.visualViewport) visualViewport.addEventListener('resize', fitScreen);
+  setInterval(fitScreen, 1500);
+})();
 
 /* ---------- 기록을 HTML 파일에 저장 ---------- */
 const CAN_FILE_SAVE = !!window.CAN_FILE_SAVE;
