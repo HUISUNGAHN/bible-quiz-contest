@@ -486,6 +486,11 @@ body{font-family:"IBM Plex Sans KR",-apple-system,BlinkMacSystemFont,"Apple SD G
 #v-qz{--green:var(--t-acc);--bg:var(--t-bg);--card:var(--t-surf);--ink:var(--t-ink);--muted:var(--t-ink3);--line:var(--t-line);--red:var(--t-bad)}
 .shell{max-width:720px;padding:0 16px;position:relative}
 #musBtn{position:absolute;top:13px;right:16px;z-index:5;width:36px;height:36px;padding:0;display:flex;align-items:center;justify-content:center;border-radius:999px;border:1.5px solid var(--t-brass);background:rgba(0,0,0,.18);color:var(--t-brass);cursor:pointer}
+#visitCnt{position:absolute;top:13px;right:60px;z-index:5;height:36px;display:none;align-items:center;gap:10px;padding:0 12px;border-radius:999px;border:1.5px solid var(--t-brass);background:rgba(0,0,0,.18);color:var(--t-brass);font-size:11px;letter-spacing:.06em;white-space:nowrap;font-variant-numeric:tabular-nums}
+#visitCnt.on{display:flex}
+#visitCnt b{font-size:13.5px;letter-spacing:0;color:#fff3d6;margin-left:5px;font-weight:800}
+html.narrow #visitCnt{flex-direction:column;align-items:flex-end;justify-content:center;gap:0;padding:0 11px;font-size:9.5px;line-height:1.25;border-radius:12px}
+html.narrow #visitCnt b{font-size:11.5px;margin-left:4px}
 #musBtn.off{color:#b9a27a;border-color:#8c7650}
 .shell h1{font-family:var(--t-serif);font-weight:700;font-size:20px;letter-spacing:-.01em;margin:0;height:62px;display:flex;align-items:center;color:#fbefd0;text-shadow:0 2px 3px rgba(0,0,0,.45)}
 .shell h1 span{color:var(--t-brass);margin-left:6px}
@@ -565,7 +570,7 @@ html.tiny .stab{font-size:12.5px;letter-spacing:-.5px}
 html.tiny .shell{padding-left:10px;padding-right:10px}
 html.land.short .omrb{max-height:none}
 </style></head><body>
-<noscript><div style="margin:16px;padding:16px;border-radius:12px;background:#fff3cf;color:#2a1b0e;font-size:16px;line-height:1.6">이 화면은 미리보기라서 공부방이 작동하지 않아요. 파일을 <b>크롬, 사파리, 삼성 인터넷, 웨일</b> 같은 인터넷 브라우저로 열어 주세요.</div></noscript><div class="shell"><button id="musBtn" type="button" aria-label="배경음악"></button><h1 id="homeLogo" role="button" tabindex="0" title="일일 학습 홈" onclick="goHome()" onkeydown="if(event.key==='Enter'){goHome()}"><svg class="logo" viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M13.2 3.2l6.3 3.6-2.4 4.2-6.3-3.6z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M17.1 11c-.6 1-1.9 1.3-2.9.7s-1.3-1.9-.7-2.9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M12 6.1L7.2 11.6l3.6 6.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="7.2" cy="11.6" r="1.2" fill="currentColor"/><path d="M6 20.6h9.6" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><path d="M10.8 18.2v2.4" stroke="currentColor" stroke-width="1.7"/></svg>전국성경고사대회<span>공부방</span></h1>
+<noscript><div style="margin:16px;padding:16px;border-radius:12px;background:#fff3cf;color:#2a1b0e;font-size:16px;line-height:1.6">이 화면은 미리보기라서 공부방이 작동하지 않아요. 파일을 <b>크롬, 사파리, 삼성 인터넷, 웨일</b> 같은 인터넷 브라우저로 열어 주세요.</div></noscript><div class="shell"><button id="musBtn" type="button" aria-label="배경음악"></button><div id="visitCnt" aria-label="방문자 수"><span>TODAY<b id="vcT">-</b></span><span>TOTAL<b id="vcA">-</b></span></div><h1 id="homeLogo" role="button" tabindex="0" title="일일 학습 홈" onclick="goHome()" onkeydown="if(event.key==='Enter'){goHome()}"><svg class="logo" viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M13.2 3.2l6.3 3.6-2.4 4.2-6.3-3.6z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M17.1 11c-.6 1-1.9 1.3-2.9.7s-1.3-1.9-.7-2.9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M12 6.1L7.2 11.6l3.6 6.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="7.2" cy="11.6" r="1.2" fill="currentColor"/><path d="M6 20.6h9.6" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><path d="M10.8 18.2v2.4" stroke="currentColor" stroke-width="1.7"/></svg>전국성경고사대회<span>공부방</span></h1>
 <nav class="snav">
 <button class="stab on" data-v="quiz" onclick="navTo('quiz')">일일 학습</button>
 <button class="stab" data-v="review" onclick="navTo('review')">복습<span class="badge" style="display:none">0</span></button>
@@ -578,7 +583,7 @@ html.land.short .omrb{max-height:none}
 </nav>
 <nav id="recnav" class="snav" style="display:none"><button class="stab" data-r="rquiz" onclick="navTo('rquiz')">암송 문제</button><button class="stab" data-r="vv" onclick="navTo('vv')">암송 보기</button><button class="stab" data-r="fb" onclick="navTo('fb')">빈칸 채우기</button><button class="stab" data-r="qz" onclick="navTo('qz')">암송 퀴즈</button><button class="stab" data-r="wr" onclick="navTo('wr')">백지 필사</button><button class="stab" data-r="sp" onclick="navTo('sp')">암송하기</button></nav>
 </div>
-<div class="view on" id="v-quiz"><div class="wrap" id="visitBox" style="display:none;padding-bottom:0;padding-top:0"></div><div class="wrap" id="app"></div></div>
+<div class="view on" id="v-quiz"><div class="wrap" id="app"></div></div>
 <div class="view" id="v-vv"><div class="wrap" id="vv-box" style="background:#fff;border-radius:14px;padding:6px 16px 14px;margin-top:10px"></div></div>
 <div class="view" id="v-qa"><div class="wrap" id="qa-box"></div></div>
 <div class="view" id="v-bm"><div class="wrap" id="bm-box" style="background:#fff;border-radius:14px;padding:6px 16px 14px;margin-top:10px"></div></div>
@@ -1238,12 +1243,6 @@ function versesModal(){
 }
 function render(){
   render0();
-  (function(){ const vb=document.getElementById('visitBox'); if(!vb) return;
-    const on=/\.github\.io$/i.test(location.hostname);
-    if(on && !vb.dataset.done){ vb.dataset.done='1'; const im=new Image(); im.alt='방문자 수'; im.style.cssText='height:22px;display:block;margin:8px auto 0';
-      im.src='https://hits.sh/'+location.hostname+location.pathname.replace(/index\.html?$/,'').replace(/\/$/,'')+'.svg?view=today-total&label=today%20%2F%20total&color=2f6b3c&labelColor=4a2f19';
-      im.onerror=function(){ vb.style.display='none'; vb.dataset.fail='1'; }; vb.appendChild(im); }
-    vb.style.display = (on && !vb.dataset.fail && S.view==='quiz' && S.tab==='quiz' && !S.started) ? '' : 'none'; })();
   if(MODE==='app' && S.view==='quiz') document.getElementById('app').insertAdjacentHTML('afterbegin', subNavHtml());
   if(S.showV) document.getElementById('app').insertAdjacentHTML('beforeend', versesModal());
   if(CONF){ document.getElementById('app').insertAdjacentHTML('beforeend',`<div class="cmodal"><div class="cbox"><p>${esc(CONF.msg)}</p><div class="crow"><button class="btn" onclick="confAnswer(true)">${CONF.yes}</button><button class="btn ghost" style="flex:1" onclick="confAnswer(false)">${CONF.no}</button></div></div></div>`); }
@@ -2117,4 +2116,20 @@ window.MUSIC={hold:function(h){held=!!h;if(a){if(held)a.pause();else tryPlay();}
 var mb=document.getElementById('musBtn');
 function paint(){if(!mb)return;mb.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3" fill="currentColor"/><circle cx="18" cy="16" r="3" fill="currentColor"/>'+(off?'<path d="M3 3l18 18" stroke-width="2.4"/>':'')+'</svg>';mb.className=off?'off':'';mb.setAttribute('aria-label',off?'배경음악 켜기':'배경음악 끄기');}
 if(mb){paint();mb.addEventListener('click',function(){off=!off;try{localStorage.setItem('bq-music-off',off?'1':'0');}catch(e){}paint();if(off){if(a)a.pause();}else{tryPlay();}});}
-})();</script></body></html>
+})();</script><script>
+/* ---------- 방문자 수 (깃허브 페이지 주소에서만) ---------- */
+(function(){
+  if(!/\.github\.io$/i.test(location.hostname) || !window.fetch) return;
+  var box=document.getElementById('visitCnt'); if(!box) return;
+  var API='https://abacus.jasoncameron.dev/', NS='huisungahn-bible-quiz-contest';
+  var k=new Date(Date.now()+9*3600000), day='d-'+k.getUTCFullYear()+String(k.getUTCMonth()+1).padStart(2,'0')+String(k.getUTCDate()).padStart(2,'0');
+  var seen=false; try{ seen=sessionStorage.getItem('bq-visit')===day; }catch(e){}
+  function one(key){ return fetch(API+(seen?'get/':'hit/')+NS+'/'+key).then(function(r){ return r.ok? r.json() : (r.status===404?{value:0}:Promise.reject()); }).then(function(j){ return +j.value||0; }); }
+  Promise.all([one(day), one('total')]).then(function(v){
+    document.getElementById('vcT').textContent=v[0].toLocaleString('ko-KR');
+    document.getElementById('vcA').textContent=v[1].toLocaleString('ko-KR');
+    box.classList.add('on'); try{ sessionStorage.setItem('bq-visit',day); }catch(e){}
+  }).catch(function(){});
+})();
+</script>
+</body></html>
