@@ -1122,8 +1122,8 @@ function mockHistHtml(){
   return h+`</div>`;
 }
 function mockAskSubmit(){
-  const left=M.list.filter(n=>!M.picks[n]).length;
-  ask(left? `안 푼 문제가 ${left}개 있어요. 제출하고 채점할까요?` : '제출하고 채점할까요?', ()=>mockSubmit(false));
+  const L=M.list.length, done=M.list.filter(n=>M.picks[n]&&M.picks[n].length).length, left=L-done;
+  ask(`${L}문제 중 ${done}문제를 풀었어요.${left?` (안 푼 문제 ${left}개)`:''} 제출하고 채점할까요?`, ()=>mockSubmit(false), '예', '아니오');
 }
 function pauseMock(){
   if(M.phase!=='run') return;
